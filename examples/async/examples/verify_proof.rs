@@ -41,12 +41,12 @@ pub fn compute_transfer_proof_leaf(
 pub fn check_leaf(leaf_hash: &[u8; 32], leaf_node: Vec<u8>) -> bool {
 	let hash_suffix = &leaf_hash[8..32];
 	let node_suffix = &leaf_node[leaf_node.len() - 32..leaf_node.len() - 8];
-	log::debug!(
+	log::info!(
 		"Checking leaf hash suffix: {:?} against node suffix: {:?}",
 		hex::encode(hash_suffix),
 		hex::encode(node_suffix)
 	);
-	log::debug!("leaf_node: {:?}", hex::encode(leaf_node.clone()));
+	log::info!("leaf_node: {:?}", hex::encode(leaf_node.clone()));
 
 	hash_suffix == node_suffix
 }
@@ -65,7 +65,13 @@ pub async fn verify_transfer_proof(
 		.await
 		.unwrap()
 		.unwrap_or(0u64);
-	let key_tuple = (transfer_count, from.clone(), to.clone(), amount);
+	let key_tuple = (transfer_count - 1, from.clone(), to.clone(), amount);
+	let key_tuple_encoded = key_tuple.encode();
+	log::info!(
+		"🍀 Transfer proof key tuple: {:?} encoded: {:?}",
+		key_tuple,
+		hex::encode(&key_tuple_encoded)
+	);
 	log::info!("[+] Transfer count: {transfer_count:?} key: {key_tuple:?}");
 	let leaf_hash =
 		compute_transfer_proof_leaf(transfer_count - 1, &from.clone(), &to.clone(), amount);
@@ -88,6 +94,11 @@ pub async fn verify_transfer_proof(
 		.await
 		.unwrap()
 		.unwrap();
+	// let proof = api
+	// 	.get_storage_map_proof("Balances", "TransferProof", key_tuple, Some(block_hash))
+	// 	.await
+	// 	.unwrap()
+	// 	.unwrap();
 
 	let proof_as_u8: Vec<Vec<u8>> = proof
 		.proof
@@ -282,6 +293,7 @@ fn prepare_proof_for_circuit(
 		let node_bytes = hex::encode(node_data);
 		if hash == state_root {
 			storage_proof.push(node_bytes);
+			println!("State root hash: {:?}", hash);
 		} else {
 			// don't put the hash in if it is the root
 			hashes.push(hash);

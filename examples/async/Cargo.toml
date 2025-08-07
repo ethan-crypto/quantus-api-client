@@ -27,7 +27,8 @@ sp-weights = { version = "31.0.0" }
 dilithium-crypto = { workspace = true, default-features = false, features = ["full_crypto"] }
 quantus-runtime = { workspace = true, default-features = false, features = ["std"] }
 # pallet-merkle-airdrop = { workspace = true, default-features = false, features=["std"] }
-poseidon-resonance = { workspace = true, default-features = false }
+poseidon-resonance = { workspace = true, default-features = false, branch = "higher-min-felt" }
+rusty-crystals-hdwallet = { git = "https://github.com/Quantus-Network/rusty-crystals", package = "rusty-crystals-hdwallet" }
 trie-db = { version = "0.29.1", default-features = false }
 sp-trie = { git = "https://github.com/Quantus-Network/zk-trie" }
 sp-state-machine = { git = "https://github.com/Quantus-Network/zk-state-machine" }
